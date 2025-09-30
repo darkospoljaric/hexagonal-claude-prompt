@@ -1,6 +1,7 @@
 package com.notes.config;
 
 import com.notes.adapter.driven.filesystem.FileSystemNoteRepository;
+import com.notes.adapter.driven.memory.InMemoryNoteRepository;
 import com.notes.app.port.driven.NoteRepository;
 import com.notes.app.port.driving.*;
 import com.notes.app.service.NoteService;
@@ -11,12 +12,17 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class ApplicationConfiguration {
 
+    @Value("${notes.storage.type:filesystem}")
+    private String storageType;
+
     @Value("${notes.storage.directory:./notes-data}")
     private String storageDirectory;
 
     @Bean
     public NoteRepository noteRepository() {
-        return new FileSystemNoteRepository(storageDirectory);
+        return "memory".equalsIgnoreCase(storageType)
+                ? new InMemoryNoteRepository()
+                : new FileSystemNoteRepository(storageDirectory);
     }
 
     @Bean
