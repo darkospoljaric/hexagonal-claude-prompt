@@ -1,5 +1,6 @@
 package com.notes.adapter.driving.cli;
 
+import com.notes.app.port.driven.NoteRepository;
 import com.notes.app.port.driving.*;
 import com.notes.domain.Note;
 import org.springframework.shell.standard.ShellComponent;
@@ -15,17 +16,20 @@ public class NoteCommands {
     private final CreateNoteUseCase createNoteUseCase;
     private final GetNoteUseCase getNoteUseCase;
     private final GetAllNotesUseCase getAllNotesUseCase;
+    private final GetAllNoteSummariesUseCase getAllNoteSummariesUseCase;
     private final UpdateNoteUseCase updateNoteUseCase;
     private final DeleteNoteUseCase deleteNoteUseCase;
 
     public NoteCommands(CreateNoteUseCase createNoteUseCase,
                        GetNoteUseCase getNoteUseCase,
                        GetAllNotesUseCase getAllNotesUseCase,
+                       GetAllNoteSummariesUseCase getAllNoteSummariesUseCase,
                        UpdateNoteUseCase updateNoteUseCase,
                        DeleteNoteUseCase deleteNoteUseCase) {
         this.createNoteUseCase = createNoteUseCase;
         this.getNoteUseCase = getNoteUseCase;
         this.getAllNotesUseCase = getAllNotesUseCase;
+        this.getAllNoteSummariesUseCase = getAllNoteSummariesUseCase;
         this.updateNoteUseCase = updateNoteUseCase;
         this.deleteNoteUseCase = deleteNoteUseCase;
     }
@@ -57,6 +61,21 @@ public class NoteCommands {
         return sb.toString();
     }
 
+    @ShellMethod(key = "note-list-summaries", value = "List all note summaries (ID, title, and created date)")
+    public String listNoteSummaries() {
+        List<NoteRepository.NoteSummary> summaries = getAllNoteSummariesUseCase.getAllNoteSummaries();
+        if (summaries.isEmpty()) {
+            return "No notes found";
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append(String.format("Found %d note(s):\n\n", summaries.size()));
+        summaries.forEach(summary -> {
+            sb.append(formatSummary(summary));
+            sb.append("\n---\n");
+        });
+        return sb.toString();
+    }
+
     @ShellMethod(key = "note-update", value = "Update a note")
     public String updateNote(@ShellOption String id, @ShellOption String title, @ShellOption String content) {
         Optional<Note> note = updateNoteUseCase.updateNote(id, title, content);
@@ -82,5 +101,15 @@ public class NoteCommands {
                 note.getContent(),
                 note.getCreatedAt(),
                 note.getUpdatedAt());
+    }
+
+    private String formatSummary(NoteRepository.NoteSummary summary) {
+        return String.format("""
+                ID: %s
+                Title: %s
+                Created: %s""",
+                summary.getId(),
+                summary.getTitle(),
+                summary.getCreatedAt());
     }
 }

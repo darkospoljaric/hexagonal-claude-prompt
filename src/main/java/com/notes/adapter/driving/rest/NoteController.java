@@ -1,5 +1,6 @@
 package com.notes.adapter.driving.rest;
 
+import com.notes.app.port.driven.NoteRepository;
 import com.notes.app.port.driving.*;
 import com.notes.domain.Note;
 import org.springframework.http.ResponseEntity;
@@ -14,17 +15,20 @@ public class NoteController {
     private final CreateNoteUseCase createNoteUseCase;
     private final GetNoteUseCase getNoteUseCase;
     private final GetAllNotesUseCase getAllNotesUseCase;
+    private final GetAllNoteSummariesUseCase getAllNoteSummariesUseCase;
     private final UpdateNoteUseCase updateNoteUseCase;
     private final DeleteNoteUseCase deleteNoteUseCase;
 
     public NoteController(CreateNoteUseCase createNoteUseCase,
                          GetNoteUseCase getNoteUseCase,
                          GetAllNotesUseCase getAllNotesUseCase,
+                         GetAllNoteSummariesUseCase getAllNoteSummariesUseCase,
                          UpdateNoteUseCase updateNoteUseCase,
                          DeleteNoteUseCase deleteNoteUseCase) {
         this.createNoteUseCase = createNoteUseCase;
         this.getNoteUseCase = getNoteUseCase;
         this.getAllNotesUseCase = getAllNotesUseCase;
+        this.getAllNoteSummariesUseCase = getAllNoteSummariesUseCase;
         this.updateNoteUseCase = updateNoteUseCase;
         this.deleteNoteUseCase = deleteNoteUseCase;
     }
@@ -46,6 +50,12 @@ public class NoteController {
     public ResponseEntity<List<Note>> getAllNotes() {
         List<Note> notes = getAllNotesUseCase.getAllNotes();
         return ResponseEntity.ok(notes);
+    }
+
+    @GetMapping("/summaries")
+    public ResponseEntity<List<NoteRepository.NoteSummary>> getAllNoteSummaries() {
+        List<NoteRepository.NoteSummary> summaries = getAllNoteSummariesUseCase.getAllNoteSummaries();
+        return ResponseEntity.ok(summaries);
     }
 
     @PutMapping("/{id}")

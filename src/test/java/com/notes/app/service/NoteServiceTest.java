@@ -1,5 +1,6 @@
 package com.notes.app.service;
 
+import com.notes.app.port.driven.EmailNotificationRepository;
 import com.notes.app.port.driven.NoteRepository;
 import com.notes.domain.Note;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,11 +23,14 @@ class NoteServiceTest {
     @Mock
     private NoteRepository noteRepository;
 
+    @Mock
+    private EmailNotificationRepository emailNotificationRepository;
+
     private NoteService noteService;
 
     @BeforeEach
     void setUp() {
-        noteService = new NoteService(noteRepository);
+        noteService = new NoteService(noteRepository, emailNotificationRepository);
     }
 
     @Test
@@ -159,5 +163,42 @@ class NoteServiceTest {
         // Then
         assertFalse(result);
         verify(noteRepository).deleteById(id);
+    }
+
+    @Test
+    void getAllNoteSummaries_shouldReturnAllSummaries() {
+        // Given
+        LocalDateTime now = LocalDateTime.now();
+        List<NoteRepository.NoteSummary> summaries = List.of(
+                createNoteSummary("1", "Title1", now),
+                createNoteSummary("2", "Title2", now)
+        );
+        when(noteRepository.findAllSummaries()).thenReturn(summaries);
+
+        // When
+        List<NoteRepository.NoteSummary> result = noteService.getAllNoteSummaries();
+
+        // Then
+        assertEquals(2, result.size());
+        verify(noteRepository).findAllSummaries();
+    }
+
+    private NoteRepository.NoteSummary createNoteSummary(String id, String title, LocalDateTime createdAt) {
+        return new NoteRepository.NoteSummary() {
+            @Override
+            public String getId() {
+                return id;
+            }
+
+            @Override
+            public String getTitle() {
+                return title;
+            }
+
+            @Override
+            public LocalDateTime getCreatedAt() {
+                return createdAt;
+            }
+        };
     }
 }

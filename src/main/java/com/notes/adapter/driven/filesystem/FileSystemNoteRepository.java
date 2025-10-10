@@ -9,9 +9,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class FileSystemNoteRepository implements NoteRepository {
@@ -34,6 +36,28 @@ public class FileSystemNoteRepository implements NoteRepository {
         } catch (IOException e) {
             throw new RuntimeException("Failed to create storage directory", e);
         }
+    }
+
+    @Override
+    public List<NoteSummary> findAllSummaries() {
+        return findAll().stream()
+                .map(note -> new NoteSummary() {
+                    @Override
+                    public String getId() {
+                        return note.getId();
+                    }
+
+                    @Override
+                    public String getTitle() {
+                        return note.getTitle();
+                    }
+
+                    @Override
+                    public LocalDateTime getCreatedAt() {
+                        return note.getCreatedAt();
+                    }
+                })
+                .collect(Collectors.toList());
     }
 
     @Override

@@ -1,6 +1,7 @@
 package com.notes.adapter.driving.rest;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.notes.app.port.driven.NoteRepository;
 import com.notes.app.port.driving.*;
 import com.notes.domain.Note;
 import org.junit.jupiter.api.Test;
@@ -37,6 +38,9 @@ class NoteControllerTest {
 
     @MockBean
     private GetAllNotesUseCase getAllNotesUseCase;
+
+    @MockBean
+    private GetAllNoteSummariesUseCase getAllNoteSummariesUseCase;
 
     @MockBean
     private UpdateNoteUseCase updateNoteUseCase;
@@ -158,5 +162,43 @@ class NoteControllerTest {
         // When & Then
         mockMvc.perform(delete("/api/notes/{id}", id))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void getAllNoteSummaries_shouldReturnListOfSummaries() throws Exception {
+        // Given
+        LocalDateTime now = LocalDateTime.now();
+        List<NoteRepository.NoteSummary> summaries = List.of(
+                createNoteSummary("1", "Title1", now),
+                createNoteSummary("2", "Title2", now)
+        );
+        when(getAllNoteSummariesUseCase.getAllNoteSummaries()).thenReturn(summaries);
+
+        // When & Then
+        mockMvc.perform(get("/api/notes/summaries"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value("1"))
+                .andExpect(jsonPath("$[0].title").value("Title1"))
+                .andExpect(jsonPath("$[1].id").value("2"))
+                .andExpect(jsonPath("$[1].title").value("Title2"));
+    }
+
+    private NoteRepository.NoteSummary createNoteSummary(String id, String title, LocalDateTime createdAt) {
+        return new NoteRepository.NoteSummary() {
+            @Override
+            public String getId() {
+                return id;
+            }
+
+            @Override
+            public String getTitle() {
+                return title;
+            }
+
+            @Override
+            public LocalDateTime getCreatedAt() {
+                return createdAt;
+            }
+        };
     }
 }
